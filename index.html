@@ -1,0 +1,2282 @@
+<!doctype html>
+<html lang="tr">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Grand Blast Seviye Üretici</title>
+	<style>
+		:root {
+			color-scheme: dark;
+			--bg: #111317;
+			--panel: #1b1f25;
+			--panel-2: #232831;
+			--line: #353c47;
+			--text: #f7f8fb;
+			--muted: #aab2bf;
+			--gold: #ffb21a;
+			--blue: #75a7ff;
+			--green: #52cf77;
+			--danger: #f05d67;
+		}
+
+		* { box-sizing: border-box; }
+
+		body {
+			margin: 0;
+			min-width: 1120px;
+			min-height: 100vh;
+			background: var(--bg);
+			color: var(--text);
+			font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+			font-size: 14px;
+			letter-spacing: 0;
+		}
+
+		button, input, select, textarea { font: inherit; }
+		button { color: inherit; cursor: pointer; }
+
+		.app-header {
+			height: 64px;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			padding: 0 22px;
+			border-bottom: 1px solid var(--line);
+			background: #171a1f;
+		}
+
+		.brand { display: flex; align-items: center; gap: 12px; }
+		.brand-mark {
+			width: 36px;
+			height: 36px;
+			display: grid;
+			place-items: center;
+			border: 3px solid var(--gold);
+			border-radius: 8px;
+			background: #6aa4ff;
+			color: white;
+			font-weight: 900;
+			box-shadow: inset 0 -5px 0 rgba(0, 0, 0, 0.24);
+		}
+
+		h1 { margin: 0; font-size: 18px; line-height: 1.1; }
+		.header-meta { color: var(--muted); font-size: 12px; }
+		.header-actions { display: flex; gap: 8px; }
+
+		.layout {
+			height: calc(100vh - 64px);
+			display: grid;
+			grid-template-columns: 300px minmax(500px, 1fr) 390px;
+		}
+
+		.sidebar, .inspector {
+			overflow: auto;
+			padding: 18px;
+			background: var(--panel);
+		}
+
+		.sidebar { border-right: 1px solid var(--line); }
+		.inspector { border-left: 1px solid var(--line); }
+
+		.workspace {
+			min-width: 0;
+			overflow: auto;
+			display: grid;
+			place-items: center;
+			padding: 34px;
+			background-color: #14171b;
+			background-image:
+				linear-gradient(#1c2026 1px, transparent 1px),
+				linear-gradient(90deg, #1c2026 1px, transparent 1px);
+			background-size: 24px 24px;
+		}
+
+		.section {
+			padding: 0 0 18px;
+			margin: 0 0 18px;
+			border-bottom: 1px solid var(--line);
+		}
+
+		.section:last-child { border-bottom: 0; }
+		.section-title {
+			margin: 0 0 12px;
+			color: #dce2eb;
+			font-size: 12px;
+			font-weight: 850;
+			text-transform: uppercase;
+		}
+
+		.field { display: grid; gap: 6px; margin-bottom: 12px; }
+		.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+		label { color: var(--muted); font-size: 12px; font-weight: 680; }
+
+		input[type="text"], input[type="number"], select, textarea {
+			width: 100%;
+			min-width: 0;
+			height: 36px;
+			padding: 0 10px;
+			border: 1px solid var(--line);
+			border-radius: 5px;
+			outline: none;
+			background: #12151a;
+			color: var(--text);
+		}
+
+		textarea {
+			height: 368px;
+			padding: 12px;
+			resize: vertical;
+			font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+		}
+
+		input:focus, select:focus, textarea:focus {
+			border-color: var(--gold);
+			box-shadow: 0 0 0 2px rgba(255, 178, 26, 0.15);
+		}
+
+		.btn {
+			height: 36px;
+			padding: 0 12px;
+			border: 1px solid var(--line);
+			border-radius: 6px;
+			background: var(--panel-2);
+			font-weight: 760;
+		}
+
+		.btn:hover { border-color: #596474; }
+		.btn.primary {
+			border-color: #c98916;
+			background: linear-gradient(#ffc95f, #e89917);
+			color: #251200;
+		}
+
+		.btn.danger {
+			border-color: #aa424a;
+			background: rgba(240, 93, 103, 0.14);
+			color: #ffd9dc;
+		}
+
+		.btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+		.goal-row {
+			display: grid;
+			grid-template-columns: 52px minmax(0, 1fr) 68px;
+			gap: 9px;
+			margin-bottom: 8px;
+			align-items: center;
+			padding: 6px;
+			border: 1px solid var(--line);
+			border-radius: 7px;
+			background: #151920;
+		}
+
+		.goal-row.active {
+			border-color: var(--gold);
+			background: rgba(255, 178, 26, 0.1);
+			box-shadow: inset 3px 0 0 var(--gold);
+		}
+
+		.goal-row input {
+			height: 34px;
+			font-size: 12px;
+		}
+
+		.goal-preview {
+			width: 44px;
+			height: 44px;
+			display: grid;
+			place-items: center;
+			padding: 3px;
+			border: 1px solid var(--line);
+			border-radius: 7px;
+			background: #101319;
+		}
+
+		.goal-preview img {
+			width: 38px;
+			height: 38px;
+			object-fit: contain;
+			pointer-events: none;
+		}
+
+		.goal-item-palette {
+			display: grid;
+			grid-template-columns: repeat(auto-fill, minmax(54px, 1fr));
+			gap: 8px;
+			max-height: 380px;
+			overflow: auto;
+			padding: 12px;
+			border: 1px solid var(--line);
+			border-radius: 7px;
+			background: #101319;
+		}
+
+		.goal-item-button {
+			min-width: 0;
+			height: 56px;
+			display: grid;
+			place-items: center;
+			padding: 5px;
+			border: 1px solid var(--line);
+			border-radius: 7px;
+			background: #151920;
+		}
+
+		.goal-item-button.active {
+			border-color: var(--gold);
+			background: rgba(255, 178, 26, 0.14);
+			box-shadow: inset 0 0 0 1px rgba(255, 178, 26, 0.28);
+		}
+
+		.goal-item-button img {
+			width: 48px;
+			height: 48px;
+			object-fit: contain;
+			pointer-events: none;
+		}
+
+		.goal-item-button.clear-goal-option {
+			color: var(--muted);
+			font-size: 30px;
+			font-weight: 500;
+		}
+
+		.modal-overlay {
+			position: fixed;
+			inset: 0;
+			z-index: 50;
+			display: none;
+			place-items: center;
+			padding: 28px;
+			background: rgba(0, 0, 0, 0.64);
+		}
+
+		.modal-overlay.open { display: grid; }
+
+		.modal-panel {
+			width: min(620px, calc(100vw - 56px));
+			max-height: calc(100vh - 56px);
+			display: grid;
+			gap: 12px;
+			padding: 16px;
+			border: 1px solid var(--line);
+			border-radius: 8px;
+			background: var(--panel);
+			box-shadow: 0 28px 90px rgba(0, 0, 0, 0.5);
+		}
+
+		.modal-head {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 12px;
+		}
+
+		.tool-list { display: grid; gap: 7px; }
+		.tool {
+			width: 100%;
+			height: 44px;
+			display: flex;
+			align-items: center;
+			gap: 10px;
+			padding: 0 10px;
+			border: 1px solid var(--line);
+			border-radius: 6px;
+			background: var(--panel-2);
+			text-align: left;
+		}
+
+		.tool.active {
+			border-color: var(--gold);
+			background: rgba(255, 178, 26, 0.1);
+			box-shadow: inset 3px 0 0 var(--gold);
+		}
+
+		.swatch {
+			width: 28px;
+			height: 28px;
+			flex: 0 0 28px;
+			border: 1px solid rgba(255, 255, 255, 0.28);
+			border-radius: 5px;
+		}
+
+		.swatch.playable { background: var(--blue); }
+		.swatch.empty {
+			background:
+				linear-gradient(45deg, transparent 43%, var(--danger) 44%, var(--danger) 56%, transparent 57%),
+				#14171b;
+		}
+
+		.asset-picker {
+			display: grid;
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			gap: 7px;
+		}
+
+		.asset-option {
+			min-width: 0;
+			height: 74px;
+			display: grid;
+			place-items: center;
+			padding: 6px;
+			border: 1px solid var(--line);
+			border-radius: 6px;
+			background: #161a20;
+		}
+
+		.asset-option.active {
+			border-color: var(--gold);
+			background: rgba(255, 178, 26, 0.13);
+			box-shadow: inset 0 0 0 1px rgba(255, 178, 26, 0.28);
+		}
+
+		.asset-option img {
+			width: 42px;
+			height: 42px;
+			object-fit: contain;
+		}
+
+		.asset-option span {
+			display: none;
+		}
+
+		.board-shell {
+			padding: 18px;
+			border: 1px solid #2d3440;
+			border-radius: 8px;
+			background: #101319;
+			box-shadow: 0 22px 70px rgba(0, 0, 0, 0.34);
+		}
+
+		.board {
+			display: grid;
+			gap: 4px;
+			touch-action: none;
+			user-select: none;
+		}
+
+		.cell {
+			position: relative;
+			width: 54px;
+			height: 54px;
+			display: grid;
+			place-items: center;
+			border: 1px solid #303844;
+			border-radius: 6px;
+			background: #1a1f27;
+			overflow: hidden;
+		}
+
+		.cell.empty {
+			border-color: #262b33;
+			background:
+				linear-gradient(45deg, transparent 45%, rgba(240, 93, 103, 0.75) 46%, rgba(240, 93, 103, 0.75) 54%, transparent 55%),
+				#0d1015;
+			opacity: 0.58;
+		}
+
+		.cell.selected { outline: 2px solid var(--gold); outline-offset: 2px; }
+		.cell img {
+			max-width: 47px;
+			max-height: 47px;
+			object-fit: contain;
+			pointer-events: none;
+		}
+
+		.cell .obstacle {
+			position: absolute;
+			inset: 4px;
+			z-index: 3;
+			width: calc(100% - 8px);
+			height: calc(100% - 8px);
+		}
+
+		.cell .obstacle.multi-cell-obstacle {
+			inset: 2px auto auto 2px;
+			width: calc(200% + 4px);
+			height: calc(200% + 4px);
+			max-width: none;
+			max-height: none;
+		}
+
+		.cell .obstacle.overlay-obstacle {
+			inset: 1px;
+			z-index: 4;
+			width: calc(100% - 2px);
+			height: calc(100% - 2px);
+		}
+
+		.cell .tile.with-base-obstacle { opacity: 0.18; }
+		.cell-label {
+			position: absolute;
+			left: 4px;
+			top: 3px;
+			z-index: 5;
+			color: rgba(255, 255, 255, 0.48);
+			font-size: 9px;
+			font-weight: 800;
+			pointer-events: none;
+		}
+
+		.summary {
+			display: grid;
+			grid-template-columns: repeat(3, 1fr);
+			gap: 8px;
+			margin-bottom: 14px;
+		}
+
+		.stat {
+			padding: 10px;
+			border: 1px solid var(--line);
+			border-radius: 6px;
+			background: #151920;
+		}
+
+		.stat strong { display: block; font-size: 18px; }
+		.stat span { color: var(--muted); font-size: 11px; font-weight: 700; }
+		.hint { color: var(--muted); font-size: 12px; line-height: 1.45; }
+		.tool-sublist { display: grid; gap: 7px; }
+		.validation-list { display: grid; gap: 8px; }
+		.validation-item {
+			padding: 9px 10px;
+			border: 1px solid var(--line);
+			border-radius: 6px;
+			background: #151920;
+			color: var(--muted);
+			font-size: 12px;
+			line-height: 1.35;
+		}
+		.validation-item.ok {
+			border-color: rgba(82, 207, 119, 0.42);
+			background: rgba(82, 207, 119, 0.1);
+			color: #dfffe8;
+		}
+		.validation-item.warn {
+			border-color: rgba(255, 178, 26, 0.54);
+			background: rgba(255, 178, 26, 0.11);
+			color: #ffe7b3;
+		}
+	</style>
+		<style>
+			:root {
+				--bg: #07142c;
+				--panel: #0d2145;
+				--panel-2: #153666;
+				--line: #2c5891;
+				--text: #fff7ce;
+				--muted: #a9c5ec;
+				--gold: #ffc329;
+				--blue: #55cfff;
+				--green: #79dc54;
+				--danger: #ff6d68;
+			}
+
+			body {
+				position: relative;
+				isolation: isolate;
+				background: #07142c;
+				color: var(--text);
+				font-family: "Trebuchet MS", Inter, ui-sans-serif, system-ui, sans-serif;
+			}
+
+			body::before {
+				content: "";
+				position: fixed;
+				inset: 0;
+				z-index: -1;
+				pointer-events: none;
+				background-image: url("assets/tiles/main_blue.png");
+				background-size: 92px 92px;
+				opacity: 0.035;
+		}
+
+			.app-header {
+				height: 74px;
+				position: sticky;
+				top: 0;
+				z-index: 20;
+				padding: 0 24px;
+				border-bottom: 2px solid #3d6cad;
+				background: #0b1d3d;
+				box-shadow: 0 8px 26px rgba(0, 0, 0, 0.28);
+			}
+
+			.brand { gap: 13px; }
+			.brand-mark {
+				width: 72px;
+				height: 44px;
+				border: 0;
+				border-radius: 0;
+				background: transparent;
+				box-shadow: none;
+				overflow: visible;
+			}
+
+			.brand-mark img {
+				width: 100%;
+				height: 100%;
+				object-fit: contain;
+			}
+
+			h1 { color: #fff7ce; letter-spacing: 0.2px; }
+			.header-meta { color: #9fc2ee; }
+			.header-actions { gap: 10px; }
+
+			.layout {
+				grid-template-columns: 310px minmax(560px, 1fr) 390px;
+				height: calc(100vh - 74px);
+			}
+
+			.sidebar, .inspector {
+				padding: 20px;
+				background: rgba(10, 29, 61, 0.94);
+				border-color: #244878;
+			}
+
+			.sidebar { box-shadow: 10px 0 28px rgba(0, 0, 0, 0.16); }
+			.inspector { box-shadow: -10px 0 28px rgba(0, 0, 0, 0.16); }
+
+			.workspace {
+				position: relative;
+				place-items: center;
+				padding: 36px;
+				background-color: #091936;
+				background-image:
+					linear-gradient(rgba(54, 104, 165, 0.16) 1px, transparent 1px),
+					linear-gradient(90deg, rgba(54, 104, 165, 0.16) 1px, transparent 1px);
+				background-size: 28px 28px;
+			}
+
+			.workspace::after {
+				content: "SEVİYE TAHTASI";
+				position: absolute;
+				left: 32px;
+				top: 26px;
+				color: rgba(169, 197, 236, 0.48);
+				font-size: 11px;
+				font-weight: 900;
+				letter-spacing: 2.2px;
+			}
+
+			.section {
+				padding: 14px;
+				margin: 0 0 14px;
+				border: 1px solid rgba(67, 117, 183, 0.55);
+				border-radius: 12px;
+				background: rgba(16, 43, 86, 0.74);
+				box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 8px 20px rgba(0, 0, 0, 0.12);
+			}
+
+			.section-title {
+				margin: 0 0 12px;
+				padding-left: 10px;
+				border-left: 4px solid var(--gold);
+				color: #fff7ce;
+				font-size: 12px;
+				font-weight: 900;
+				letter-spacing: 0.8px;
+			}
+
+			label { color: #b7d0f2; }
+			input[type="text"], input[type="number"], select, textarea {
+				border: 1px solid #3865a0;
+				border-radius: 8px;
+				background: #081a38;
+				color: #fff7ce;
+			}
+
+			input:focus, select:focus, textarea:focus {
+				border-color: var(--gold);
+				box-shadow: 0 0 0 3px rgba(255, 195, 41, 0.16), 0 0 18px rgba(255, 195, 41, 0.12);
+			}
+
+			.btn {
+				min-height: 38px;
+				border: 1px solid #3e70ad;
+				border-radius: 9px;
+				background: #173b72;
+				box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 4px 0 #0a1e42;
+				transition: transform 120ms ease, border-color 120ms ease, filter 120ms ease;
+			}
+
+			.btn:hover { border-color: var(--blue); filter: brightness(1.12); }
+			.btn:active { transform: translateY(3px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 1px 0 #0a1e42; }
+			.btn.primary {
+				border-color: #f1a915;
+				background: linear-gradient(#ffd85c, #ee9c16);
+				color: #332000;
+				box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38), 0 4px 0 #9b5b0c, 0 0 16px rgba(255, 195, 41, 0.15);
+			}
+			.btn.danger { border-color: #a9445d; background: #652744; color: #ffe1df; }
+
+			.tool-list, .tool-sublist { gap: 8px; }
+			.tool {
+				height: 48px;
+				padding: 0 11px;
+				border: 1px solid #2d5890;
+				border-radius: 9px;
+				background: #123261;
+				color: #e9f1ff;
+				box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+				transition: transform 120ms ease, background 120ms ease, border-color 120ms ease;
+			}
+
+			.tool:hover { transform: translateX(2px); border-color: var(--blue); background: #18417a; }
+			.tool.active {
+				border-color: var(--gold);
+				background: #24518d;
+				box-shadow: inset 4px 0 0 var(--gold), 0 0 16px rgba(255, 195, 41, 0.12);
+			}
+
+			.tool-icon {
+				width: 34px !important;
+				height: 34px !important;
+				object-fit: contain;
+				filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.32));
+			}
+
+			.swatch { border-color: #5b8ac7; border-radius: 8px; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.24); }
+
+			.asset-picker {
+				grid-template-columns: repeat(4, minmax(0, 1fr));
+				gap: 8px;
+				padding: 2px;
+			}
+
+			.asset-option {
+				height: auto;
+				min-height: 0;
+				aspect-ratio: 1;
+				padding: 6px;
+				border: 1px solid #2d5890;
+				border-radius: 10px;
+				background: #0b234a;
+				box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+				transition: transform 120ms ease, border-color 120ms ease, background 120ms ease;
+			}
+
+			.asset-option:hover { transform: translateY(-2px); border-color: var(--blue); background: #153d76; }
+			.asset-option.active {
+				border-color: var(--gold);
+				background: #1a4d88;
+				box-shadow: inset 0 0 0 2px rgba(255, 195, 41, 0.2), 0 0 14px rgba(255, 195, 41, 0.16);
+			}
+
+			.asset-option img {
+				width: 100%;
+				height: 100%;
+				max-width: none;
+				max-height: none;
+				object-fit: contain;
+				filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.34));
+			}
+			.hint { color: #a9c5ec; }
+
+			.goal-row {
+				grid-template-columns: 54px minmax(0, 1fr) 72px;
+				gap: 10px;
+				padding: 7px;
+				border: 1px solid #2d5890;
+				border-radius: 10px;
+				background: #0d2854;
+			}
+
+			.goal-row.active { border-color: var(--gold); background: #19447d; box-shadow: inset 4px 0 0 var(--gold), 0 0 14px rgba(255, 195, 41, 0.12); }
+			.goal-preview { border-color: #4774ad; border-radius: 9px; background: #081a38; }
+			.goal-preview:hover { border-color: var(--blue); }
+
+			.board-shell {
+				position: relative;
+				max-width: 100%;
+				overflow: auto;
+				padding: 22px;
+				border: 2px solid #3e72b2;
+				border-radius: 18px;
+				background: #071833;
+				box-shadow: 0 20px 44px rgba(0, 0, 0, 0.42), 0 0 0 7px rgba(36, 81, 141, 0.24), 0 0 36px rgba(85, 207, 255, 0.14);
+			}
+
+			.board-preview {
+				display: grid;
+				grid-template-columns: auto minmax(0, 1fr) minmax(68px, auto);
+				align-items: center;
+				gap: 16px;
+				margin-bottom: 16px;
+				padding: 8px 10px 12px;
+				border-bottom: 1px solid rgba(76, 137, 209, 0.48);
+			}
+
+			.board-preview-block {
+				display: grid;
+				gap: 5px;
+				min-width: 0;
+			}
+
+			.board-preview-title {
+				color: #fff7ce;
+				font-size: 10px;
+				font-weight: 900;
+				letter-spacing: 1.4px;
+			}
+
+			.board-preview-goals {
+				display: flex;
+				align-items: center;
+				gap: 10px;
+				min-height: 40px;
+				flex-wrap: wrap;
+			}
+
+			.board-preview-goal {
+				display: inline-flex;
+				align-items: center;
+				gap: 3px;
+				color: #fff7ce;
+				font-size: 15px;
+				font-weight: 900;
+			}
+
+			.board-preview-goal img {
+				width: 34px;
+				height: 34px;
+				object-fit: contain;
+			}
+
+			.board-preview-empty {
+				color: #7697c5;
+				font-size: 18px;
+				font-weight: 900;
+			}
+
+			.board-preview-avatar {
+				width: 54px;
+				height: 54px;
+				object-fit: contain;
+				filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.34));
+			}
+
+			.board-preview-avatar-block {
+				display: grid;
+				justify-items: center;
+				align-content: center;
+				gap: 3px;
+			}
+
+			.board-preview-level {
+				color: #fff7ce;
+				font-size: 11px;
+				font-weight: 900;
+				letter-spacing: 0.7px;
+			}
+
+			.board-preview-moves {
+				min-width: 68px;
+				padding-left: 16px;
+				border-left: 1px solid rgba(76, 137, 209, 0.48);
+				text-align: center;
+			}
+
+			.board-preview-moves strong {
+				display: block;
+				color: #fff7ce;
+				font-size: 24px;
+				line-height: 1;
+			}
+
+			.board-shell::before {
+				content: "";
+				position: absolute;
+				inset: 8px;
+				border: 1px solid rgba(255, 195, 41, 0.22);
+				border-radius: 12px;
+				pointer-events: none;
+			}
+
+			.board { gap: 5px; position: relative; z-index: 1; }
+			.cell {
+				width: var(--board-cell-size, 54px);
+				height: var(--board-cell-size, 54px);
+				padding: 0;
+				border: 2px solid #244a7d;
+				border-radius: 9px;
+				background: #123260;
+				box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.08), inset 0 -3px 0 rgba(0, 0, 0, 0.18);
+				transition: transform 100ms ease, border-color 100ms ease, filter 100ms ease;
+			}
+
+			.cell:hover { transform: scale(1.04); border-color: var(--blue); filter: brightness(1.12); z-index: 6; }
+			.cell.multi-cell-anchor {
+				overflow: visible;
+				z-index: 4;
+			}
+
+			.cell.multi-cell-anchor:hover { z-index: 7; }
+			.cell.empty { border-color: #253c60; background: #08172f; opacity: 0.62; }
+			.cell.selected { outline: 3px solid var(--gold); outline-offset: 2px; }
+			.cell img { max-width: calc(var(--board-cell-size, 54px) - 8px); max-height: calc(var(--board-cell-size, 54px) - 8px); }
+			.cell .tile {
+				width: 100%;
+				height: 100%;
+				max-width: none;
+				max-height: none;
+				object-fit: contain;
+			}
+			.cell .obstacle { inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); }
+			.cell .obstacle.multi-cell-obstacle { inset: 2px auto auto 2px; width: calc(200% + 5px); height: calc(200% + 5px); }
+			.cell-label { color: rgba(214, 233, 255, 0.52); font-size: 9px; }
+
+			.summary { gap: 9px; }
+			.stat { padding: 12px 10px; border: 1px solid #315e99; border-radius: 10px; background: #0b2854; }
+			.stat strong { color: #fff7ce; font-size: 21px; }
+			.stat span { color: #a9c5ec; }
+			.stat:nth-child(1) strong { color: var(--blue); }
+			.stat:nth-child(2) strong { color: var(--gold); }
+			.stat:nth-child(3) strong { color: var(--green); }
+
+			.validation-item { border-color: #2d5890; border-radius: 9px; background: #0d2854; }
+			.validation-item.ok { border-color: rgba(121, 220, 84, 0.58); background: rgba(67, 150, 67, 0.18); }
+			.validation-item.warn { border-color: rgba(255, 195, 41, 0.64); background: rgba(180, 121, 22, 0.18); }
+
+			textarea { min-height: 280px; }
+			.modal-overlay { background: rgba(2, 8, 22, 0.76); backdrop-filter: blur(5px); }
+			.modal-panel { border: 2px solid #3e72b2; border-radius: 16px; background: #0d2145; box-shadow: 0 26px 80px rgba(0, 0, 0, 0.58), 0 0 32px rgba(85, 207, 255, 0.12); }
+			.goal-item-palette { border-color: #315e99; border-radius: 10px; background: #081a38; }
+			.goal-item-button { border-color: #2d5890; border-radius: 9px; background: #0d2854; }
+			.goal-item-button:hover, .goal-item-button.active { border-color: var(--gold); background: #19447d; }
+
+			@media (max-width: 1280px) {
+				.layout { grid-template-columns: 280px minmax(450px, 1fr) 340px; }
+				.sidebar, .inspector { padding: 14px; }
+				.workspace { padding: 28px 18px; }
+			}
+		</style>
+</head>
+<body>
+	<header class="app-header">
+		<div class="brand">
+			<div class="brand-mark"><img src="assets/elements/main_logo.png" alt=""></div>
+			<div>
+				<h1>Grand Blast Seviye Laboratuvarı</h1>
+				<div class="header-meta">Tahta, görevler, engeller ve sabit taşlar için seviye üretici</div>
+			</div>
+		</div>
+		<div class="header-actions">
+			<button class="btn" id="copyJsonBtn">JSON Kopyala</button>
+				<button class="btn primary" id="downloadJsonBtn">Seviye JSON İndir</button>
+		</div>
+	</header>
+
+	<main class="layout">
+		<aside class="sidebar">
+			<section class="section">
+				<h2 class="section-title">Tahta</h2>
+				<div class="field">
+					<label for="levelNumberInput">Seviye Numarası</label>
+					<input id="levelNumberInput" type="number" min="1" max="9999" value="1">
+				</div>
+				<div class="field-row">
+					<div class="field">
+						<label for="rowsInput">Satır</label>
+						<input id="rowsInput" type="number" min="3" max="12" value="9">
+					</div>
+					<div class="field">
+						<label for="columnsInput">Sütun</label>
+						<input id="columnsInput" type="number" min="3" max="12" value="9">
+					</div>
+				</div>
+				<div class="field">
+					<label for="cellSizeInput">Hücre Boyutu</label>
+					<input id="cellSizeInput" type="number" min="48" max="128" value="86">
+				</div>
+				<div class="btn-row">
+					<button class="btn" id="resizeBtn">Uygula</button>
+					<button class="btn danger" id="clearBoardBtn">Tahtayı Temizle</button>
+					<button class="btn danger" id="clearTilesBtn">Sabit Taşları Sil</button>
+				</div>
+			</section>
+
+			<section class="section">
+				<h2 class="section-title">Oyunda Çıkacak Ana Taşlar</h2>
+				<div class="asset-picker" id="mainTileSetPicker"></div>
+				<p class="hint">Seçili renkler otomatik doldurma sırasında üretilecek. En az 4 renk önerilir.</p>
+			</section>
+
+			<section class="section">
+				<h2 class="section-title">Hedefler</h2>
+				<div class="field">
+					<label for="movesInput">Hamle</label>
+					<input id="movesInput" type="number" min="1" max="9999" value="20">
+					</div>
+					<div id="goalRows"></div>
+				</section>
+
+			<section class="section">
+				<h2 class="section-title">Tahta Çiz / Yerleştir</h2>
+				<div class="tool-list" id="toolList">
+					<button class="tool active" data-tool="togglePlayable">
+						<span class="swatch playable"></span>
+						<span>Tahta hücresini aç / kapat</span>
+					</button>
+					<div class="tool-sublist" id="obstacleToolList"></div>
+					<button class="tool" data-tool="erase">
+						<span class="swatch empty"></span>
+						<span>İçeriği sil</span>
+					</button>
+				</div>
+			</section>
+
+			<section class="section">
+				<h2 class="section-title">Sabit Taş Koy</h2>
+				<div class="asset-picker" id="mainTilePicker"></div>
+			</section>
+
+			<section class="section">
+				<h2 class="section-title">Özel Taşlar</h2>
+				<div class="asset-picker" id="specialTilePicker"></div>
+			</section>
+		</aside>
+
+		<section class="workspace">
+			<div class="board-shell">
+				<div class="board-preview">
+					<div class="board-preview-avatar-block">
+						<img class="board-preview-avatar" src="assets/avatar.png" alt="">
+						<strong class="board-preview-level" id="boardPreviewLevel">SEVİYE 1</strong>
+					</div>
+					<div class="board-preview-block">
+						<div class="board-preview-title">HEDEFLER</div>
+						<div class="board-preview-goals" id="boardPreviewGoals"></div>
+					</div>
+					<div class="board-preview-block board-preview-moves">
+						<div class="board-preview-title">HAMLELER</div>
+						<strong id="boardPreviewMoves">20</strong>
+					</div>
+				</div>
+				<div class="board" id="board"></div>
+			</div>
+		</section>
+
+		<aside class="inspector">
+			<section class="section">
+				<h2 class="section-title">Özet</h2>
+				<div class="summary">
+					<div class="stat"><strong id="playableCount">0</strong><span>Dolu Hücre</span></div>
+					<div class="stat"><strong id="tileCount">0</strong><span>Sabit Taş</span></div>
+					<div class="stat"><strong id="obstacleCount">0</strong><span>Engel</span></div>
+				</div>
+				<p class="hint">Tahta hücrelerini aç/kapat ile şekli çiz. Engel yerleştir. Sabit taş koyarsan oyun o hücreyi otomatik doldurma yerine bu taşla başlatır.</p>
+			</section>
+
+			<section class="section">
+				<h2 class="section-title">Kontrol</h2>
+				<div class="validation-list" id="validationList"></div>
+			</section>
+
+			<section class="section">
+				<h2 class="section-title">İçe Aktar / Dışa Aktar</h2>
+				<div class="btn-row" style="margin-bottom: 10px;">
+					<button class="btn" id="importJsonBtn">JSON İçe Aktar</button>
+					<button class="btn" id="refreshJsonBtn">Önizlemeyi Yenile</button>
+				</div>
+				<textarea id="jsonOutput" spellcheck="false"></textarea>
+			</section>
+		</aside>
+	</main>
+
+	<div class="modal-overlay" id="goalItemModal">
+		<div class="modal-panel">
+			<div class="modal-head">
+				<h2 class="section-title" id="goalItemModalTitle" style="margin: 0;">Hedef Öğesi Seç</h2>
+				<button class="btn" id="closeGoalItemModal" type="button">Kapat</button>
+			</div>
+			<div class="goal-item-palette" id="goalItemPalette"></div>
+		</div>
+	</div>
+
+	<script src="data/game_data.js"></script>
+	<script>
+		const GAME_DATA = window.GRANDE_MATCH_GENERATOR_DATA ?? {};
+		const FALLBACK_MAIN_TILES = [
+			{ id: "blue", label: "Mavi", img: "assets/tiles/main_blue.png" },
+			{ id: "green", label: "Yeşil", img: "assets/tiles/main_green.png" },
+			{ id: "red", label: "Kırmızı", img: "assets/tiles/main_red.png" },
+			{ id: "yellow", label: "Sarı", img: "assets/tiles/main_yellow.png" },
+			{ id: "pink", label: "Pembe", img: "assets/tiles/main_pink.png" }
+		];
+
+		const FALLBACK_SPECIAL_TILES = [
+			{ id: "comp_rocket_horizontal", label: "Yatay Roket", img: "assets/tiles/comp_rocket_horizontal.png" },
+			{ id: "comp_rocket_vertical", label: "Dikey Roket", img: "assets/tiles/comp_rocket_vertical.png" },
+			{ id: "comp_bomb", label: "Bomba", img: "assets/tiles/comp_bomb.png" },
+			{ id: "comp_lightball", label: "Işık Topu", img: "assets/tiles/comp_lightball.png" },
+			{ id: "comp_lightball_blue", label: "Mavi Işık Topu", img: "assets/tiles/comp_lightball_blue.png" },
+			{ id: "comp_lightball_green", label: "Yeşil Işık Topu", img: "assets/tiles/comp_lightball_green.png" },
+			{ id: "comp_lightball_red", label: "Kırmızı Işık Topu", img: "assets/tiles/comp_lightball_red.png" },
+			{ id: "comp_lightball_yellow", label: "Sarı Işık Topu", img: "assets/tiles/comp_lightball_yellow.png" },
+			{ id: "comp_lightball_pink", label: "Pembe Işık Topu", img: "assets/tiles/comp_lightball_pink.png" }
+		];
+
+		const FALLBACK_OBSTACLES = [
+			{ id: "robot_box", label: "Robot Kutusu", img: "assets/obstacles/robot_box/cover_ref.png", goal_img: "assets/obstacles/robot_box/robot_box_goal.png", storage_type: "robot_box", health: 3, falls_with_gravity: true, blocks_tile: true },
+			{ id: "oyster", label: "İstiridye", img: "assets/obstacles/oyster/oyster_closed.png", storage_type: "oyster", health: 2, falls_with_gravity: true, spawns_from_refill: true, blocks_tile: true },
+			{ id: "metal_box", label: "Metal Kutu", img: "assets/obstacles/metal_box/metal_box.png", storage_type: "metal_box", health: 1, falls_with_gravity: false, spawns_from_refill: false, blocks_tile: true },
+			{ id: "box_1", label: "Kutu 1", img: "assets/obstacles/box/box_1.png", storage_type: "box", health: 1 },
+			{ id: "box_2", label: "Kutu 2", img: "assets/obstacles/box/box_2.png", storage_type: "box", health: 2 },
+			{ id: "box_3", label: "Kutu 3", img: "assets/obstacles/box/box_3.png", storage_type: "box", health: 3 },
+			{ id: "baloon", label: "Turuncu Balon", img: "assets/obstacles/baloon/baloon.png", storage_type: "baloon", health: 1 },
+			{ id: "bubble", label: "Baloncuk", img: "assets/obstacles/bubble/bubble.png", storage_type: "bubble", health: 1, blocks_tile: false },
+			{ id: "bubble_gum", label: "Sakız", img: "assets/obstacles/bubble_gum/bubble_gum.png", storage_type: "bubble_gum", health: 1, falls_with_gravity: false, blocks_tile: true, spreads_each_move: true },
+			{ id: "cage", label: "Kafes", img: "assets/obstacles/cage/cage.png", storage_type: "cage", health: 1, blocks_tile: false, blocks_gravity: true, counts_as_goal: false },
+			{ id: "orb", label: "Küre", img: "assets/obstacles/orb/orb_closed.png", storage_type: "orb", health: 1 },
+			{ id: "instrument", label: "Enstrüman", img: "assets/obstacles/instrument/instrument.png", storage_type: "instrument", health: 1, falls_with_gravity: true, blocks_tile: true },
+			{ id: "juke_box", label: "Jukebox 2x2", img: "assets/obstacles/juke_box/jukebox_3hp.png", storage_type: "juke_box", health: 3, goal_amount: 1, multi_cell: true },
+			{ id: "duck_box", label: "Ördek Kutusu 2x2", img: "assets/obstacles/duck_box/duck_box_bg.png", storage_type: "duck_box", health: 4, multi_cell: true },
+			{ id: "coke_box", label: "Kola Kutusu 2x2", img: "assets/obstacles/coke_box/coke_box_bg.png", storage_type: "coke_box", health: 9, goal_amount: 9, multi_cell: true },
+			{
+				id: "mail_box",
+				label: "Posta Kutusu",
+				img: "assets/obstacles/mail_box/mail_box.png",
+				storage_type: "mail_box",
+				health: 1,
+				damageable: false,
+				trigger_output: {
+					target: "envelope",
+					label: "Zarf",
+					img: "assets/obstacles/mail_box/mail_box_envelope.png"
+				},
+				hide_from_goals: true
+			},
+			{ id: "duck", label: "Ördek", img: "assets/obstacles/duck/duck.png", storage_type: "duck", health: 1 }
+		];
+
+		const UI_LABELS = {
+			robot_box: "Robot Kutusu",
+			oyster: "İstiridye",
+			metal_box: "Metal Kutu",
+			blue: "Mavi",
+			green: "Yeşil",
+			red: "Kırmızı",
+			yellow: "Sarı",
+			pink: "Pembe",
+			comp_rocket_horizontal: "Yatay Roket",
+			comp_rocket_vertical: "Dikey Roket",
+			comp_bomb: "Bomba",
+			comp_lightball: "Işık Topu",
+			comp_lightball_blue: "Mavi Işık Topu",
+			comp_lightball_green: "Yeşil Işık Topu",
+			comp_lightball_red: "Kırmızı Işık Topu",
+			comp_lightball_yellow: "Sarı Işık Topu",
+			comp_lightball_pink: "Pembe Işık Topu",
+			box_1: "Kutu 1",
+			box_2: "Kutu 2",
+			box_3: "Kutu 3",
+			baloon: "Turuncu Balon",
+			box_color: "Renkli Kutu",
+			baloon_color: "Renkli Balon",
+			baloon_blue: "Mavi Balon",
+			baloon_green: "Yeşil Balon",
+			baloon_pink: "Pembe Balon",
+			baloon_red: "Kırmızı Balon",
+			baloon_yellow: "Sarı Balon",
+			bubble: "Baloncuk",
+			bubble_gum: "Sakız",
+			cage: "Kafes",
+			orb: "Küre",
+			instrument: "Enstrüman",
+			juke_box: "Jukebox 2x2",
+			duck_box: "Ördek Kutusu 2x2",
+			duck: "Ördek",
+			coke_box: "Kola Kutusu 2x2",
+			mail_box: "Posta Kutusu",
+			envelope: "Zarf"
+		};
+
+		function getUiLabel(id, fallback = "") {
+			const key = String(id ?? "").trim().toLowerCase();
+			if (UI_LABELS[key]) return UI_LABELS[key];
+			const coloredBox = key.match(/^box_(1|2|3)_(blue|green|pink|red|yellow)$/);
+			if (coloredBox) return `${UI_LABELS[`box_${coloredBox[1]}`]} ${UI_LABELS[coloredBox[2]]}`;
+			return String(fallback || id || "");
+		}
+
+		const BALOON_COLOR_OPTIONS = [
+			{ id: "orange", label: "Turuncu Balon", img: "assets/obstacles/baloon/baloon.png" },
+			{ id: "pink", label: "Pembe Balon", img: "assets/obstacles/baloon/baloon_pink.png" },
+			{ id: "green", label: "Yeşil Balon", img: "assets/obstacles/baloon/baloon_green.png" },
+			{ id: "red", label: "Kırmızı Balon", img: "assets/obstacles/baloon/baloon_red.png" },
+			{ id: "yellow", label: "Sarı Balon", img: "assets/obstacles/baloon/baloon_yellow.png" },
+			{ id: "blue", label: "Mavi Balon", img: "assets/obstacles/baloon/baloon_blue.png" }
+		];
+
+		const MAIN_TILES = normalizeCatalog(GAME_DATA.main_tiles, FALLBACK_MAIN_TILES);
+		const SPECIAL_TILES = normalizeCatalog(GAME_DATA.special_tiles, FALLBACK_SPECIAL_TILES);
+		const OBSTACLES = expandBaloonObstacles(expandColoredBoxes(normalizeObstacles(GAME_DATA.obstacles, FALLBACK_OBSTACLES)));
+		const TRIGGER_OUTPUT_ITEMS = buildTriggerOutputItems(OBSTACLES);
+		const OBSTACLE_IMAGES = Object.fromEntries(OBSTACLES.map((obstacle) => [obstacle.id, obstacle.img]));
+
+		const state = {
+			rows: 9,
+			columns: 9,
+			levelNumber: 1,
+			cellSize: 86,
+			moves: 20,
+			mainTiles: MAIN_TILES.map((tile) => tile.id),
+			goals: [
+				{ type: "main_tile", target: "", amount: 0 },
+				{ type: "main_tile", target: "", amount: 0 },
+				{ type: "main_tile", target: "", amount: 0 },
+				{ type: "main_tile", target: "", amount: 0 }
+			],
+			activeGoalIndex: 0,
+			selectedTool: "togglePlayable",
+			selectedTile: "blue",
+			dragging: false,
+			playable: [],
+			grid: [],
+			obstacles: {},
+			overlayObstacles: {},
+			obstacleAnchors: {},
+			overlayObstacleAnchors: {},
+			autoGoalTargets: new Set(),
+			suppressedAutoGoalTargets: new Set(),
+			lastAppliedCell: ""
+		};
+
+		const boardEl = document.getElementById("board");
+		const rowsInput = document.getElementById("rowsInput");
+		const columnsInput = document.getElementById("columnsInput");
+		const levelNumberInput = document.getElementById("levelNumberInput");
+		const cellSizeInput = document.getElementById("cellSizeInput");
+		const movesInput = document.getElementById("movesInput");
+		const jsonOutput = document.getElementById("jsonOutput");
+		const goalItemModal = document.getElementById("goalItemModal");
+		const goalItemModalTitle = document.getElementById("goalItemModalTitle");
+
+		init();
+
+		function init() {
+			buildGoalRows();
+			buildPickers();
+			buildObstacleTools();
+			resetBoard(9, 9);
+			wireControls();
+			render();
+		}
+
+		function buildPickers() {
+			document.getElementById("mainTileSetPicker").innerHTML = MAIN_TILES.map((tile) => mainTileToggle(tile)).join("");
+			document.querySelectorAll("[data-main-toggle]").forEach((button) => {
+				button.addEventListener("click", () => {
+					const tile = button.dataset.mainToggle;
+					const selected = state.mainTiles.includes(tile);
+					if (selected && state.mainTiles.length <= 1) return;
+					state.mainTiles = selected
+						? state.mainTiles.filter((item) => item !== tile)
+						: state.mainTiles.concat(tile);
+					normalizeGoalTargets();
+					renderMainTileToggles();
+					buildGoalRows();
+					updateJson();
+				});
+			});
+			document.getElementById("mainTilePicker").innerHTML = MAIN_TILES.map((tile) => pickerButton(tile, "main")).join("");
+			document.getElementById("specialTilePicker").innerHTML = SPECIAL_TILES.map((tile) => pickerButton(tile, "special")).join("");
+			document.querySelectorAll("[data-tile]").forEach((button) => {
+				button.addEventListener("click", () => {
+					state.selectedTile = button.dataset.tile;
+					state.selectedTool = "paintTile";
+					document.querySelectorAll("[data-tile]").forEach((node) => node.classList.toggle("active", node === button));
+					document.querySelectorAll("[data-tool]").forEach((node) => node.classList.toggle("active", node.dataset.tool === "paintTile"));
+					if (!document.querySelector("[data-tool='paintTile']")) {
+						document.querySelectorAll("[data-tool]").forEach((node) => node.classList.remove("active"));
+					}
+				});
+			});
+			document.querySelector("[data-tile='blue']").classList.add("active");
+			renderMainTileToggles();
+		}
+
+		function buildObstacleTools() {
+			const obstacleToolList = document.getElementById("obstacleToolList");
+			obstacleToolList.innerHTML = OBSTACLES.map((obstacle) => `
+				<button class="tool" data-tool="obstacle:${obstacle.id}" title="${obstacle.label}" aria-label="${obstacle.label} ekle">
+					${obstacleImageTag(obstacle.id, "tool-icon", "width=\"30\" height=\"30\"")}
+					<span>${obstacle.label} ekle</span>
+				</button>
+			`).join("");
+		}
+
+		function mainTileToggle(tile) {
+			return `
+				<button class="asset-option" data-main-toggle="${tile.id}" title="${tile.label}" aria-label="${tile.label}">
+					<img src="${tile.img}" alt="">
+					<span>${tile.label}</span>
+				</button>
+			`;
+		}
+
+		function renderMainTileToggles() {
+			document.querySelectorAll("[data-main-toggle]").forEach((button) => {
+				button.classList.toggle("active", state.mainTiles.includes(button.dataset.mainToggle));
+			});
+		}
+
+		function pickerButton(tile) {
+			return `
+				<button class="asset-option" data-tile="${tile.id}" title="${tile.label}" aria-label="${tile.label}">
+					<img src="${tile.img}" alt="">
+					<span>${tile.label}</span>
+				</button>
+			`;
+		}
+
+		function wireControls() {
+			document.querySelectorAll("[data-tool]").forEach((button) => {
+				button.addEventListener("click", () => {
+					state.selectedTool = button.dataset.tool;
+					document.querySelectorAll("[data-tool]").forEach((node) => node.classList.toggle("active", node === button));
+				});
+			});
+
+			document.getElementById("resizeBtn").addEventListener("click", () => {
+				state.levelNumber = clampInt(levelNumberInput.value, 1, 9999);
+				state.cellSize = clampInt(cellSizeInput.value, 48, 128);
+				state.moves = clampInt(movesInput.value, 1, 9999);
+				readGoalRows();
+				resetBoard(clampInt(rowsInput.value, 3, 12), clampInt(columnsInput.value, 3, 12), true);
+				render();
+			});
+
+			[levelNumberInput, movesInput].forEach((input) => {
+				input.addEventListener("input", () => {
+					state.levelNumber = clampInt(levelNumberInput.value, 1, 9999);
+					state.moves = clampInt(movesInput.value, 1, 9999);
+					renderBoardPreview();
+					updateJson();
+				});
+			});
+
+			document.getElementById("clearTilesBtn").addEventListener("click", () => {
+				forEachCell((row, column) => state.grid[row][column] = "");
+				render();
+			});
+			document.getElementById("clearBoardBtn").addEventListener("click", clearBoardContents);
+
+			document.getElementById("refreshJsonBtn").addEventListener("click", updateJson);
+			document.getElementById("copyJsonBtn").addEventListener("click", copyJson);
+			document.getElementById("downloadJsonBtn").addEventListener("click", downloadJson);
+			document.getElementById("importJsonBtn").addEventListener("click", importJson);
+			document.getElementById("closeGoalItemModal").addEventListener("click", closeGoalItemModal);
+			goalItemModal.addEventListener("click", (event) => {
+				if (event.target === goalItemModal) closeGoalItemModal();
+			});
+			document.addEventListener("keydown", (event) => {
+				if (event.key === "Escape") closeGoalItemModal();
+			});
+
+			document.addEventListener("mouseup", () => {
+				state.dragging = false;
+				state.lastAppliedCell = "";
+			});
+			document.addEventListener("mouseleave", () => {
+				state.dragging = false;
+				state.lastAppliedCell = "";
+			});
+		}
+
+		function buildGoalRows() {
+			const goalRows = document.getElementById("goalRows");
+			goalRows.innerHTML = state.goals.map((goal, index) => `
+				<div class="goal-row ${index === state.activeGoalIndex ? "active" : ""}" data-goal-index="${index}">
+					<button type="button" class="goal-preview" data-goal-preview>
+						${goal.target ? `<img src="${goalItemImage(goal.target)}" alt="">` : ""}
+					</button>
+					<div class="hint">Hedef ${index + 1}</div>
+					<input data-goal-amount type="number" min="0" max="9999" value="${goal.amount}">
+				</div>
+			`).join("");
+			document.querySelectorAll(".goal-row[data-goal-index]").forEach((row) => {
+				const index = Number(row.dataset.goalIndex);
+				row.addEventListener("click", (event) => {
+					if (event.target.matches("input")) return;
+					state.activeGoalIndex = index;
+					buildGoalRows();
+					openGoalItemModal(index);
+				});
+				row.querySelector("[data-goal-amount]").addEventListener("input", () => {
+					readGoalRows();
+					renderBoardPreview();
+					updateJson();
+				});
+			});
+			renderBoardPreview();
+		}
+
+		function renderBoardPreview() {
+			const goalsPreview = document.getElementById("boardPreviewGoals");
+			const movesPreview = document.getElementById("boardPreviewMoves");
+			const levelPreview = document.getElementById("boardPreviewLevel");
+			if (!goalsPreview || !movesPreview || !levelPreview) return;
+			const activeGoals = state.goals.filter((goal) => goal.target && Number(goal.amount) > 0);
+			goalsPreview.innerHTML = activeGoals.length > 0
+				? activeGoals.map((goal) => `
+					<div class="board-preview-goal">
+						<img src="${goalItemImage(goal.target)}" alt="">
+						<span>${Number(goal.amount)}</span>
+					</div>
+				`).join("")
+				: '<span class="board-preview-empty">-</span>';
+			movesPreview.textContent = String(state.moves);
+			levelPreview.textContent = `SEVİYE ${state.levelNumber}`;
+		}
+
+		function openGoalItemModal(index) {
+			state.activeGoalIndex = index;
+			goalItemModalTitle.textContent = `Hedef ${index + 1} Öğesi Seç`;
+			renderGoalItemPalette();
+			goalItemModal.classList.add("open");
+		}
+
+		function closeGoalItemModal() {
+			goalItemModal.classList.remove("open");
+		}
+
+		function renderGoalItemPalette() {
+			const palette = document.getElementById("goalItemPalette");
+			const activeTarget = state.goals[state.activeGoalIndex]?.target ?? "";
+			const emptyOption = `
+				<button
+					type="button"
+					class="goal-item-button clear-goal-option ${activeTarget ? "" : "active"}"
+					data-goal-item=""
+					title="Boş"
+					aria-label="Hedef öğesini temizle"
+				>×</button>
+			`;
+			palette.innerHTML = emptyOption + goalItems().map((option) => `
+				<button
+					type="button"
+					class="goal-item-button ${option.id === activeTarget ? "active" : ""}"
+					data-goal-item="${option.id}"
+					title="${getUiLabel(option.id, option.id)}"
+					aria-label="${getUiLabel(option.id, option.id)}"
+				>
+					<img src="${option.img}" alt="">
+				</button>
+			`).join("");
+			palette.querySelectorAll("[data-goal-item]").forEach((button) => {
+				button.addEventListener("click", () => {
+					readGoalRows();
+					const target = button.dataset.goalItem;
+					const previousTarget = state.goals[state.activeGoalIndex]?.target ?? "";
+					const placedObstacleTargets = new Set(
+						getAutomaticObstacleGoals().map((goal) => goal.target)
+					);
+					if (previousTarget !== target && placedObstacleTargets.has(previousTarget)) {
+						state.suppressedAutoGoalTargets.add(previousTarget);
+					}
+					state.suppressedAutoGoalTargets.delete(target);
+					state.autoGoalTargets.delete(previousTarget);
+					state.goals[state.activeGoalIndex] = target
+						? {
+							...state.goals[state.activeGoalIndex],
+							target,
+							type: goalItemType(target)
+						}
+						: { type: "main_tile", target: "", amount: 0 };
+					buildGoalRows();
+					updateJson();
+					closeGoalItemModal();
+				});
+			});
+		}
+
+		function readGoalRows() {
+			const previousGoals = state.goals;
+			state.goals = Array.from(document.querySelectorAll(".goal-row[data-goal-index]")).map((row) => {
+				const index = Number(row.dataset.goalIndex);
+				const previousGoal = previousGoals[index] ?? {};
+				const amount = clampInt(row.querySelector("[data-goal-amount]").value, 0, 9999);
+				if (state.autoGoalTargets.has(previousGoal.target) && amount !== previousGoal.amount) {
+					state.autoGoalTargets.delete(previousGoal.target);
+				}
+				return {
+					type: previousGoal.type ?? "main_tile",
+					target: previousGoal.target ?? "",
+					amount
+				};
+			});
+		}
+
+		function resetBoard(rows, columns, preserve = false) {
+			const oldPlayable = state.playable;
+			const oldGrid = state.grid;
+			const oldObstacles = state.obstacles;
+			const oldOverlayObstacles = state.overlayObstacles;
+			const oldObstacleAnchors = state.obstacleAnchors;
+			const oldOverlayObstacleAnchors = state.overlayObstacleAnchors;
+			state.rows = rows;
+			state.columns = columns;
+			state.playable = [];
+			state.grid = [];
+			state.obstacles = {};
+			state.overlayObstacles = {};
+			state.obstacleAnchors = {};
+			state.overlayObstacleAnchors = {};
+			for (let row = 0; row < rows; row += 1) {
+				const playableRow = [];
+				const gridRow = [];
+				for (let column = 0; column < columns; column += 1) {
+					playableRow.push(preserve ? Boolean(oldPlayable[row]?.[column] ?? true) : true);
+					gridRow.push(preserve ? String(oldGrid[row]?.[column] ?? "") : "");
+					const obstacle = oldObstacles[key(column, row)];
+					if (preserve && obstacle) {
+						state.obstacles[key(column, row)] = obstacle;
+						if (oldObstacleAnchors[key(column, row)]) {
+							state.obstacleAnchors[key(column, row)] = oldObstacleAnchors[key(column, row)];
+						}
+					}
+					const overlayObstacle = oldOverlayObstacles[key(column, row)];
+					if (preserve && overlayObstacle) {
+						state.overlayObstacles[key(column, row)] = overlayObstacle;
+						if (oldOverlayObstacleAnchors[key(column, row)]) {
+							state.overlayObstacleAnchors[key(column, row)] = oldOverlayObstacleAnchors[key(column, row)];
+						}
+					}
+				}
+				state.playable.push(playableRow);
+				state.grid.push(gridRow);
+			}
+		}
+
+		function clearBoardContents() {
+			rowsInput.value = 9;
+			columnsInput.value = 9;
+			state.goals = Array.from({ length: 4 }, () => ({
+				type: "main_tile",
+				target: "",
+				amount: 0
+			}));
+			state.activeGoalIndex = 0;
+			state.autoGoalTargets.clear();
+			state.suppressedAutoGoalTargets.clear();
+			resetBoard(9, 9, false);
+			render();
+		}
+
+		function render() {
+			syncObstacleGoals();
+			buildGoalRows();
+			const boardFrame = boardEl.parentElement;
+			const availableWidth = Math.max(240, (boardFrame?.clientWidth ?? 720) - 44);
+			const fitCellSize = Math.floor(
+				(availableWidth - Math.max(0, state.columns - 1) * 5) / state.columns
+			);
+			const boardCellSize = Math.max(
+				42,
+				Math.min(clampInt(state.cellSize, 48, 128), fitCellSize)
+			);
+			boardEl.style.setProperty("--board-cell-size", `${boardCellSize}px`);
+			boardEl.style.gridTemplateColumns = `repeat(${state.columns}, var(--board-cell-size))`;
+			boardEl.innerHTML = "";
+			forEachCell((row, column) => {
+				const cell = document.createElement("button");
+				cell.className = "cell";
+				cell.dataset.row = row;
+				cell.dataset.column = column;
+				if (!state.playable[row][column]) cell.classList.add("empty");
+				const obstacle = state.obstacles[key(column, row)];
+				const obstacleDefinition = getObstacleDefinition(obstacle);
+				if (obstacleDefinition?.multi_cell && isMultiCellAnchor(row, column, obstacle)) {
+					cell.classList.add("multi-cell-anchor");
+				}
+				cell.innerHTML = renderCellContent(row, column);
+				cell.addEventListener("mousedown", (event) => {
+					event.preventDefault();
+					const cellKey = key(column, row);
+					if (state.selectedTool === "togglePlayable") {
+						state.dragging = false;
+						state.lastAppliedCell = "";
+						applyTool(row, column);
+						return;
+					}
+					if (state.lastAppliedCell === cellKey) return;
+					state.dragging = true;
+					state.lastAppliedCell = cellKey;
+					applyTool(row, column);
+				});
+				cell.addEventListener("mouseenter", () => {
+					const cellKey = key(column, row);
+					if (state.selectedTool === "togglePlayable") return;
+					if (!state.dragging || state.lastAppliedCell === cellKey) return;
+					state.lastAppliedCell = cellKey;
+					applyTool(row, column);
+				});
+				boardEl.appendChild(cell);
+			});
+			updateJson();
+			updateStats();
+		}
+
+		function renderCellContent(row, column) {
+			const parts = [`<span class="cell-label">${column},${row}</span>`];
+			const playable = state.playable[row][column];
+			const tile = state.grid[row][column];
+			const obstacle = state.obstacles[key(column, row)];
+			const overlayObstacle = state.overlayObstacles[key(column, row)];
+			if (playable && tile) {
+				parts.push(`<img class="tile ${obstacle ? "with-base-obstacle" : ""}" src="${tileImage(tile)}" alt="">`);
+			}
+			if (playable && obstacle) {
+				const definition = getObstacleDefinition(obstacle);
+				if (!definition?.multi_cell || isMultiCellAnchor(row, column, obstacle)) {
+					parts.push(obstacleImageTag(
+						obstacle,
+						`obstacle${definition?.multi_cell ? " multi-cell-obstacle" : ""}`
+					));
+				}
+			}
+			if (playable && overlayObstacle) {
+				parts.push(obstacleImageTag(overlayObstacle, "obstacle overlay-obstacle"));
+			}
+			return parts.join("");
+		}
+
+		function getMultiCellPlacementCells(row, column) {
+			return [
+				[column, row],
+				[column + 1, row],
+				[column, row + 1],
+				[column + 1, row + 1]
+			];
+		}
+
+		function findMultiCellAnchor(row, column, obstacleId) {
+			const definition = getObstacleDefinition(obstacleId);
+			if (!definition?.multi_cell) return [column, row];
+			const cellKey = key(column, row);
+			const anchorKey = definition.blocks_tile === false
+				? state.overlayObstacleAnchors[cellKey]
+				: state.obstacleAnchors[cellKey];
+			if (anchorKey) {
+				return anchorKey.split(",").map(Number);
+			}
+			for (let candidateRow = Math.max(0, row - 1); candidateRow <= row; candidateRow += 1) {
+				for (let candidateColumn = Math.max(0, column - 1); candidateColumn <= column; candidateColumn += 1) {
+					const cells = getMultiCellPlacementCells(candidateRow, candidateColumn);
+					if (cells.every(([targetColumn, targetRow]) => (
+						state.obstacles[key(targetColumn, targetRow)] === obstacleId
+					))) {
+						return [candidateColumn, candidateRow];
+					}
+				}
+			}
+			return [column, row];
+		}
+
+		function isMultiCellAnchor(row, column, obstacleId) {
+			const [anchorColumn, anchorRow] = findMultiCellAnchor(row, column, obstacleId);
+			return anchorColumn === column && anchorRow === row;
+		}
+
+		function clearObstacleGroupAt(row, column) {
+			const obstacleId = state.overlayObstacles[key(column, row)] ?? state.obstacles[key(column, row)];
+			if (!obstacleId) return;
+			const definition = getObstacleDefinition(obstacleId);
+			if (definition?.multi_cell) {
+				const [anchorColumn, anchorRow] = findMultiCellAnchor(row, column, obstacleId);
+				getMultiCellPlacementCells(anchorRow, anchorColumn).forEach(([targetColumn, targetRow]) => {
+					delete state.obstacles[key(targetColumn, targetRow)];
+					delete state.overlayObstacles[key(targetColumn, targetRow)];
+					delete state.obstacleAnchors[key(targetColumn, targetRow)];
+					delete state.overlayObstacleAnchors[key(targetColumn, targetRow)];
+				});
+				return;
+			}
+			delete state.obstacles[key(column, row)];
+			delete state.overlayObstacles[key(column, row)];
+			delete state.obstacleAnchors[key(column, row)];
+			delete state.overlayObstacleAnchors[key(column, row)];
+		}
+
+		function applyTool(row, column) {
+			const cellKey = key(column, row);
+			if (state.selectedTool === "togglePlayable") {
+				clearObstacleGroupAt(row, column);
+				state.playable[row][column] = !state.playable[row][column];
+				if (!state.playable[row][column]) {
+					state.grid[row][column] = "";
+					delete state.obstacles[cellKey];
+					delete state.overlayObstacles[cellKey];
+				}
+			} else if (state.selectedTool === "paintTile") {
+				if (state.playable[row][column] && !state.obstacles[cellKey]) {
+					state.grid[row][column] = state.selectedTile;
+				}
+			} else if (state.selectedTool.startsWith("obstacle:")) {
+				const obstacleId = state.selectedTool.replace("obstacle:", "");
+				if (state.playable[row][column]) {
+					const definition = getObstacleDefinition(obstacleId);
+					const placementCells = definition?.multi_cell
+						? getMultiCellPlacementCells(row, column)
+						: [[column, row]];
+					const canPlace = placementCells.every(([targetColumn, targetRow]) => {
+						const targetKey = key(targetColumn, targetRow);
+						if (!state.playable[targetRow]?.[targetColumn]) return false;
+						if (definition?.blocks_tile === false) {
+							// Overlay obstacles such as bubble can sit on a base obstacle.
+							return !state.overlayObstacles[targetKey];
+						}
+						return !state.obstacles[targetKey] && !state.overlayObstacles[targetKey];
+					});
+					if (!canPlace) return;
+					if (definition?.blocks_tile === false) {
+						placementCells.forEach(([targetColumn, targetRow]) => {
+							state.overlayObstacles[key(targetColumn, targetRow)] = obstacleId;
+							if (definition.multi_cell) {
+								state.overlayObstacleAnchors[key(targetColumn, targetRow)] = key(column, row);
+							}
+						});
+					} else {
+						placementCells.forEach(([targetColumn, targetRow]) => {
+							state.obstacles[key(targetColumn, targetRow)] = obstacleId;
+							state.grid[targetRow][targetColumn] = "";
+							if (definition.multi_cell) {
+								state.obstacleAnchors[key(targetColumn, targetRow)] = key(column, row);
+							}
+						});
+					}
+				}
+			} else if (state.selectedTool === "erase") {
+				clearObstacleGroupAt(row, column);
+				state.grid[row][column] = "";
+			}
+			render();
+		}
+
+		function buildLevelJson() {
+			readGoalRows();
+			state.levelNumber = clampInt(levelNumberInput.value, 1, 9999);
+			state.moves = clampInt(movesInput.value, 1, 9999);
+			const level = {
+				rows: state.rows,
+				columns: state.columns,
+				cell_size: state.cellSize,
+				moves: state.moves,
+				random_tiles: true,
+				main_tiles: state.mainTiles.slice(),
+				layout: state.playable.map((row) => row.map((isPlayable) => isPlayable ? "1" : ".").join(""))
+			};
+
+			if (hasAnyTile()) {
+				level.grid = state.grid.map((row, rowIndex) => row.map((tile, columnIndex) => {
+					if (!state.playable[rowIndex][columnIndex] || state.obstacles[key(columnIndex, rowIndex)]) return "";
+					return tile || "";
+				}));
+			}
+
+			const obstacles = buildObstacles();
+			const goals = buildGoals();
+			if (goals.length > 0) level.goals = goals;
+			if (obstacles.length > 0) level.obstacles = obstacles;
+			return level;
+		}
+
+		function buildGoals() {
+			return state.goals
+				.map((goal) => ({
+					type: goal.type,
+					target: goal.target,
+					amount: clampInt(goal.amount, 0, 9999)
+				}))
+				.filter((goal) => goal.target && goal.amount > 0);
+		}
+
+		function buildObstacles() {
+			const grouped = new Map();
+			const addObstacle = (cellKey, type) => {
+				const [column, row] = cellKey.split(",").map(Number);
+				const definition = getObstacleDefinition(type);
+				if (!state.playable[row]?.[column] || !definition) return;
+				const exportType = definition.export_type ?? type;
+				const payload = { type: exportType };
+				if (definition.export_color) payload.color = definition.export_color;
+				const [anchorColumn, anchorRow] = definition.multi_cell
+					? findMultiCellAnchor(row, column, type)
+					: [column, row];
+				const groupKey = `${JSON.stringify(payload)}@${anchorColumn},${anchorRow}`;
+				if (!grouped.has(groupKey)) grouped.set(groupKey, { ...payload, cells: [] });
+				grouped.get(groupKey).cells.push([column, row]);
+			};
+			Object.entries(state.obstacles).forEach(([cellKey, type]) => addObstacle(cellKey, type));
+			Object.entries(state.overlayObstacles).forEach(([cellKey, type]) => addObstacle(cellKey, type));
+			return Array.from(grouped.values())
+				.map((entry) => ({ ...entry, cells: entry.cells.sort(sortCells) }))
+				.sort((a, b) => String(a.type).localeCompare(String(b.type)) || String(a.color ?? "").localeCompare(String(b.color ?? "")));
+		}
+
+		function updateJson() {
+			jsonOutput.value = JSON.stringify(buildLevelJson(), null, "\t");
+			updateValidation();
+		}
+
+		function updateValidation() {
+			const messages = [];
+			const goals = buildGoals();
+			const obstacleCounts = countObstaclesByType();
+			if (state.mainTiles.length < 4) {
+				messages.push({ level: "warn", text: "Ana taş setinde 4 renkten az var. Tahta daha sık kilitlenebilir." });
+			}
+			if (goals.length === 0) {
+				messages.push({ level: "warn", text: "Hedef yok. Seviye hemen başarılı sayılabilir." });
+			}
+			goals
+				.filter((goal) => goal.type === "obstacle")
+				.forEach((goal) => {
+					if (isTriggerOutputTarget(goal.target)) {
+						const producerCount = countTriggerOutputProducers(goal.target);
+						if (producerCount === 0) {
+							messages.push({
+								level: "warn",
+								text: `${getUiLabel(goal.target, goal.target)} hedefi var ama bunu üretecek engel tahtada yok.`
+							});
+						}
+						return;
+					}
+					const existing = obstacleCounts[goal.target] ?? 0;
+					const definition = OBSTACLES.find((obstacle) => obstacle.id === goal.target);
+					if (goal.target === "baloon_color" || definition?.spawns_from_refill) {
+						const refillAmount = Math.max(0, goal.amount - existing);
+						messages.push({
+							level: "ok",
+							text: `${getUiLabel(goal.target, goal.target)} hedefi ${goal.amount}, tahtada ${existing}. Yenileme havuzu en fazla ${refillAmount} adet üretebilir.`
+						});
+						return;
+					}
+					if (existing >= goal.amount) {
+						return;
+					} else {
+						messages.push({
+							level: "warn",
+							text: `${getUiLabel(goal.target, goal.target)} hedefi ${goal.amount}, tahtada ${existing}. Yenileme üretimi yoksa seviye imkânsız olabilir.`
+						});
+					}
+				});
+			if (messages.length === 0) {
+				messages.push({ level: "ok", text: "Seviye JSON'u temel kontrollerden geçti." });
+			}
+			document.getElementById("validationList").innerHTML = messages.map((message) => `
+				<div class="validation-item ${message.level}">${message.text}</div>
+			`).join("");
+		}
+
+		function updateStats() {
+			let playable = 0;
+			let tiles = 0;
+			forEachCell((row, column) => {
+				if (state.playable[row][column]) playable += 1;
+				if (state.playable[row][column] && state.grid[row][column]) tiles += 1;
+			});
+			document.getElementById("playableCount").textContent = playable;
+			document.getElementById("tileCount").textContent = tiles;
+			document.getElementById("obstacleCount").textContent = (
+				Object.keys(state.obstacles).length
+				+ Object.keys(state.overlayObstacles).length
+			);
+		}
+
+		async function copyJson() {
+			updateJson();
+			await navigator.clipboard.writeText(jsonOutput.value);
+		}
+
+		function downloadJson() {
+			updateJson();
+			const blob = new Blob([jsonOutput.value], { type: "application/json" });
+			const link = document.createElement("a");
+			link.href = URL.createObjectURL(blob);
+			link.download = `level_${clampInt(levelNumberInput.value, 1, 9999)}.json`;
+			link.click();
+			URL.revokeObjectURL(link.href);
+		}
+
+		function importJson() {
+			let level;
+			try {
+				level = JSON.parse(jsonOutput.value);
+			} catch (error) {
+				alert("JSON okunamadı.");
+				return;
+			}
+			const rows = clampInt(level.rows ?? 9, 3, 12);
+			const columns = clampInt(level.columns ?? 9, 3, 12);
+			state.levelNumber = clampInt(level.level_number ?? state.levelNumber, 1, 9999);
+			state.cellSize = clampInt(level.cell_size ?? 86, 48, 128);
+			state.moves = clampInt(level.moves ?? 20, 1, 9999);
+			state.mainTiles = normalizeMainTiles(level.main_tiles);
+			levelNumberInput.value = state.levelNumber;
+			rowsInput.value = rows;
+			columnsInput.value = columns;
+			cellSizeInput.value = state.cellSize;
+			movesInput.value = state.moves;
+			renderMainTileToggles();
+			resetBoard(rows, columns, false);
+			readLayout(level.layout);
+			readGrid(level.grid);
+			readObstacles(level.obstacles);
+			readGoals(level.goals);
+			normalizeGoalTargets();
+			render();
+		}
+
+		function readLayout(layout) {
+			if (!Array.isArray(layout)) return;
+			for (let row = 0; row < state.rows; row += 1) {
+				const sourceRow = layout[row] ?? "";
+				for (let column = 0; column < state.columns; column += 1) {
+					if (typeof sourceRow === "string") {
+						const marker = sourceRow[column] ?? ".";
+						state.playable[row][column] = !["0", ".", "_", " ", "x", "X"].includes(marker);
+					} else if (Array.isArray(sourceRow)) {
+						const marker = sourceRow[column];
+						state.playable[row][column] = marker === true || marker === 1 || marker === "1";
+					}
+				}
+			}
+		}
+
+		function readGrid(grid) {
+			if (!Array.isArray(grid)) return;
+			forEachCell((row, column) => {
+				const tile = String(grid[row]?.[column] ?? "");
+				state.grid[row][column] = allTileIds().includes(tile) ? tile : "";
+			});
+		}
+
+		function readObstacles(obstacles) {
+			if (!Array.isArray(obstacles)) return;
+			obstacles.forEach((entry) => {
+				const normalized = normalizeObstacleEntry(entry);
+				if (!normalized) return;
+				(entry.cells ?? []).forEach((cell) => {
+					const column = Number(cell[0]);
+					const row = Number(cell[1]);
+					if (Number.isInteger(row) && Number.isInteger(column) && state.playable[row]?.[column]) {
+						const definition = getObstacleDefinition(normalized);
+						if (definition?.blocks_tile === false) {
+							state.overlayObstacles[key(column, row)] = normalized;
+							if (definition.multi_cell && entry.cells?.length) {
+								state.overlayObstacleAnchors[key(column, row)] = key(entry.cells[0][0], entry.cells[0][1]);
+							}
+						} else {
+							state.obstacles[key(column, row)] = normalized;
+							state.grid[row][column] = "";
+							if (definition.multi_cell && entry.cells?.length) {
+								state.obstacleAnchors[key(column, row)] = key(entry.cells[0][0], entry.cells[0][1]);
+							}
+						}
+					}
+				});
+			});
+		}
+
+		function readGoals(goals) {
+			const sourceGoals = Array.isArray(goals) ? goals : [];
+			const goalCount = Math.max(4, sourceGoals.length);
+			state.goals = Array.from({ length: goalCount }, (_, index) => {
+				const goal = sourceGoals[index] ?? {};
+				const target = obstacleGoalTarget(String(goal.target ?? goal.tile ?? goal.obstacle ?? ""));
+				return {
+					type: goalItemType(target),
+					target,
+					amount: clampInt(goal.amount ?? goal.count ?? 0, 0, 9999)
+				};
+			});
+			const groupedGoals = new Map();
+			state.goals = state.goals.map((goal) => {
+				if (goal.target !== "baloon_color" && goal.target !== "box_color" && getObstacleDefinition(goal.target)?.storage_type !== "box") return goal;
+				const existing = groupedGoals.get(goal.target);
+				if (existing) {
+					existing.amount += goal.amount;
+					return { type: "main_tile", target: "", amount: 0 };
+				}
+				groupedGoals.set(goal.target, goal);
+				return goal;
+			});
+			const automaticAmounts = new Map(
+				getAutomaticObstacleGoals().map((goal) => [goal.target, goal.amount])
+			);
+			state.autoGoalTargets.clear();
+			state.suppressedAutoGoalTargets.clear();
+			state.goals.forEach((goal) => {
+				if (automaticAmounts.get(goal.target) === goal.amount) {
+					state.autoGoalTargets.add(goal.target);
+				}
+			});
+			state.activeGoalIndex = 0;
+			buildGoalRows();
+		}
+
+		function tileImage(tile) {
+			const main = MAIN_TILES.find((item) => item.id === tile);
+			if (main) return main.img;
+			const special = SPECIAL_TILES.find((item) => item.id === tile);
+			return special ? special.img : MAIN_TILES[0].img;
+		}
+
+		function goalItems() {
+			return MAIN_TILES
+				.filter((tile) => state.mainTiles.includes(tile.id))
+				.map((tile) => ({ id: tile.id, img: tile.img, type: "main_tile" }))
+				.concat(TRIGGER_OUTPUT_ITEMS.map((item) => ({
+					id: item.id,
+					img: item.img,
+					type: "obstacle"
+				})))
+				.concat({
+					id: "box_color",
+					img: "assets/obstacles/box/box_color.png",
+					type: "obstacle"
+				})
+				.concat({
+					id: "baloon_color",
+					img: "assets/obstacles/baloon/baloon_color.png",
+					type: "obstacle"
+				})
+				.concat(OBSTACLES.filter((obstacle) => !obstacle.hide_from_goals && obstacleGoalTarget(obstacle.id) === obstacle.id).map((obstacle) => ({
+					id: obstacle.id,
+					img: obstacle.goal_img || obstacle.img,
+					type: "obstacle"
+				})));
+		}
+
+		function goalItemType(target) {
+			const item = goalItems().find((option) => option.id === target);
+			return item?.type ?? "main_tile";
+		}
+
+		function goalItemImage(target) {
+			const item = goalItems().find((option) => option.id === target);
+			return item?.img ?? "";
+		}
+
+		function normalizeGoalTargets() {
+			const validTargets = goalItems().map((item) => item.id);
+			state.goals = state.goals.map((goal) => {
+				goal = { ...goal, target: obstacleGoalTarget(goal.target) };
+				if (!validTargets.includes(goal.target)) {
+					return { ...goal, target: "", type: "main_tile" };
+				}
+				return { ...goal, type: goalItemType(goal.target) };
+			});
+		}
+
+		function allTileIds() {
+			return MAIN_TILES.concat(SPECIAL_TILES).map((tile) => tile.id);
+		}
+
+		function hasAnyTile() {
+			return state.grid.some((row) => row.some(Boolean));
+		}
+
+		function normalizeMainTiles(value) {
+			if (!Array.isArray(value)) return MAIN_TILES.map((tile) => tile.id);
+			const selected = value
+				.map((item) => String(item).trim().toLowerCase())
+				.filter((item, index, array) => MAIN_TILES.some((tile) => tile.id === item) && array.indexOf(item) === index);
+			return selected.length > 0 ? selected : MAIN_TILES.map((tile) => tile.id);
+		}
+
+		function normalizeObstacleType(type) {
+			if (type === "cauldron") return "mail_box";
+			if (OBSTACLE_IMAGES[type]) return type;
+			const byStorage = OBSTACLES.find((obstacle) => obstacle.storage_type === type);
+			return byStorage?.id ?? "";
+		}
+
+		function normalizeObstacleEntry(entry) {
+			const type = String(entry.type ?? "box_1").trim().toLowerCase();
+			const color = String(entry.color ?? "").trim().toLowerCase();
+			if (type === "baloon" || type.startsWith("baloon_")) {
+				return baloonObstacleId(color || type.replace("baloon_", ""));
+			}
+			if ((type === "box_1" || type === "box_2") && color) {
+				return coloredBoxObstacleId(type, color);
+			}
+			return normalizeObstacleType(type);
+		}
+
+		function baloonObstacleId(color) {
+			const normalizedColor = BALOON_COLOR_OPTIONS.some((option) => option.id === color) ? color : "orange";
+			const obstacleId = normalizedColor === "orange" ? "baloon" : `baloon_${normalizedColor}`;
+			return OBSTACLE_IMAGES[obstacleId] ? obstacleId : "baloon";
+		}
+
+		function coloredBoxObstacleId(type, color) {
+			const normalizedColor = String(color ?? "").trim().toLowerCase();
+			const obstacleId = `${type}_${normalizedColor}`;
+			return OBSTACLE_IMAGES[obstacleId] ? obstacleId : type;
+		}
+
+		function obstacleGoalTarget(obstacleId) {
+			if (obstacleId === "bottle") return "envelope";
+			const definition = getObstacleDefinition(obstacleId);
+			const triggerTarget = definition?.trigger_output?.target;
+			if (triggerTarget) return triggerTarget;
+			if (definition?.storage_type === "baloon" && definition.color && definition.color !== "orange") return "baloon_color";
+			if (definition?.storage_type !== "box") return obstacleId;
+			return definition.color ? "box_color" : "box_1";
+		}
+
+		function countObstaclesByType() {
+			const counts = {};
+			const countedGroups = new Set();
+			const entries = Object.entries(state.obstacles).concat(Object.entries(state.overlayObstacles));
+			entries.forEach(([cellKey, type]) => {
+				const definition = OBSTACLES.find((obstacle) => obstacle.id === type);
+				let amount = 1;
+				if (definition?.goal_amount) {
+					amount = Number(definition.goal_amount);
+					if (definition.multi_cell) {
+						const [column, row] = cellKey.split(",").map(Number);
+						if (Number.isInteger(column) && Number.isInteger(row)) {
+							const [anchorColumn, anchorRow] = findMultiCellAnchor(row, column, type);
+							const groupKey = `${type}@${anchorColumn},${anchorRow}`;
+							if (countedGroups.has(groupKey)) return;
+							countedGroups.add(groupKey);
+						}
+					}
+				}
+				const goalTarget = obstacleGoalTarget(type);
+				const countTargets = new Set([type, goalTarget]);
+				if (definition?.storage_type && definition.storage_type !== "baloon") {
+					countTargets.add(definition.storage_type);
+				}
+				countTargets.forEach((target) => {
+					counts[target] = (counts[target] ?? 0) + amount;
+				});
+			});
+			return counts;
+		}
+
+		function getAutomaticObstacleGoals() {
+			const exactCounts = {};
+			const countedGroups = new Set();
+			const entries = Object.entries(state.obstacles).concat(Object.entries(state.overlayObstacles));
+			entries.forEach(([cellKey, obstacleId]) => {
+					const definition = getObstacleDefinition(obstacleId);
+					let amount = 1;
+					if (definition?.goal_amount) {
+						amount = Number(definition.goal_amount);
+						if (definition.multi_cell) {
+							const [column, row] = cellKey.split(",").map(Number);
+							if (Number.isInteger(column) && Number.isInteger(row)) {
+								const [anchorColumn, anchorRow] = findMultiCellAnchor(row, column, obstacleId);
+								const groupKey = `${obstacleId}@${anchorColumn},${anchorRow}`;
+								if (countedGroups.has(groupKey)) return;
+								countedGroups.add(groupKey);
+							}
+						}
+						}
+					const goalTarget = obstacleGoalTarget(obstacleId);
+					exactCounts[goalTarget] = (exactCounts[goalTarget] ?? 0) + amount;
+				});
+			return goalItems()
+				.filter((item) => (exactCounts[item.id] ?? 0) > 0)
+				.map((obstacle) => ({
+					type: "obstacle",
+					target: obstacle.id,
+					amount: exactCounts[obstacle.id]
+				}));
+		}
+
+		function syncObstacleGoals() {
+			const placedObstacleGoals = getAutomaticObstacleGoals();
+			const activeTargets = new Set(placedObstacleGoals.map((goal) => goal.target));
+			state.suppressedAutoGoalTargets.forEach((target) => {
+				if (!activeTargets.has(target)) state.suppressedAutoGoalTargets.delete(target);
+			});
+			const automaticGoals = placedObstacleGoals.filter(
+				(goal) => !state.suppressedAutoGoalTargets.has(goal.target)
+			);
+			state.goals = state.goals.map((goal) => {
+				if (state.autoGoalTargets.has(goal.target) && !activeTargets.has(goal.target)) {
+					state.autoGoalTargets.delete(goal.target);
+					return { type: "main_tile", target: "", amount: 0 };
+				}
+				return goal;
+			});
+
+			automaticGoals.forEach((automaticGoal) => {
+				const existingIndex = state.goals.findIndex((goal) => goal.target === automaticGoal.target);
+				if (existingIndex >= 0) {
+					if (state.autoGoalTargets.has(automaticGoal.target)) {
+						state.goals[existingIndex] = automaticGoal;
+					}
+					return;
+				}
+				const emptyIndex = state.goals.findIndex((goal) => !goal.target || goal.amount <= 0);
+				if (emptyIndex >= 0) {
+					state.goals[emptyIndex] = automaticGoal;
+				} else {
+					state.goals.push(automaticGoal);
+				}
+				state.autoGoalTargets.add(automaticGoal.target);
+			});
+		}
+
+		function isTriggerOutputTarget(target) {
+			return TRIGGER_OUTPUT_ITEMS.some((item) => item.id === target);
+		}
+
+		function countTriggerOutputProducers(target) {
+			const producerIds = OBSTACLES
+				.filter((obstacle) => obstacle.trigger_output?.target === target)
+				.map((obstacle) => obstacle.id);
+			if (producerIds.length === 0) return 0;
+			return Object.values(state.obstacles)
+				.concat(Object.values(state.overlayObstacles))
+				.filter((type) => producerIds.includes(type)).length;
+		}
+
+		function normalizeCatalog(source, fallback) {
+			const items = Array.isArray(source) && source.length > 0 ? source : fallback;
+			return items
+				.filter((item) => item && item.id && item.img)
+				.map((item) => ({
+					id: String(item.id),
+					label: getUiLabel(item.id, String(item.label ?? item.id)),
+					img: String(item.img)
+				}));
+		}
+
+		function normalizeObstacles(source, fallback) {
+			const items = Array.isArray(source) && source.length > 0 ? source : fallback;
+			return items
+				.filter((item) => item && item.id && item.img)
+				.map((item) => ({
+					id: String(item.id),
+					label: getUiLabel(item.id, String(item.label ?? item.id)),
+					img: String(item.img),
+					storage_type: String(item.storage_type ?? item.id),
+					goal_img: String(item.goal_img ?? item.img),
+					falls_with_gravity: Boolean(item.falls_with_gravity),
+					health: Number(item.health ?? 1),
+					goal_amount: Number(item.goal_amount ?? 0),
+					blocks_tile: item.blocks_tile !== false,
+					blocks_gravity: Boolean(item.blocks_gravity),
+					counts_as_goal: item.counts_as_goal !== false,
+					multi_cell: Boolean(item.multi_cell),
+					spawns_from_refill: Boolean(item.spawns_from_refill),
+					spreads_each_move: Boolean(item.spreads_each_move),
+					color: String(item.color ?? ""),
+					hide_from_goals: Boolean(item.hide_from_goals) || item.counts_as_goal === false,
+					trigger_output: normalizeTriggerOutput(item.trigger_output)
+				}));
+		}
+
+		function expandBaloonObstacles(obstacles) {
+			const baseIndex = obstacles.findIndex((obstacle) => obstacle.id === "baloon" || obstacle.storage_type === "baloon");
+			if (baseIndex < 0) return obstacles;
+			const base = obstacles[baseIndex];
+			const expanded = obstacles.filter((obstacle, index) => index !== baseIndex && obstacle.storage_type !== "baloon");
+			BALOON_COLOR_OPTIONS.forEach((colorOption) => {
+				const id = colorOption.id === "orange" ? "baloon" : `baloon_${colorOption.id}`;
+				expanded.splice(baseIndex + expanded.filter((obstacle) => obstacle.storage_type === "baloon").length, 0, {
+					...base,
+					id,
+					label: getUiLabel(id, colorOption.label),
+					img: colorOption.img,
+					color: colorOption.id,
+					export_type: "baloon",
+					export_color: colorOption.id,
+					hide_from_goals: false
+				});
+			});
+			return expanded;
+		}
+
+		function expandColoredBoxes(obstacles) {
+			const colors = ["blue", "green", "pink", "red", "yellow"];
+			const existingIds = new Set(obstacles.map((obstacle) => obstacle.id));
+			const expanded = [];
+			obstacles.forEach((obstacle) => {
+				expanded.push(obstacle);
+				if (obstacle.id !== "box_1" && obstacle.id !== "box_2") return;
+				colors.forEach((color) => {
+					const id = `${obstacle.id}_${color}`;
+					if (existingIds.has(id)) return;
+					expanded.push({
+						...obstacle,
+						id,
+						label: getUiLabel(id, `${obstacle.label} ${color.charAt(0).toUpperCase()}${color.slice(1)}`),
+						img: `assets/obstacles/box/${obstacle.id === "box_1" ? "box_1" : "box_2"}_${color}.png`,
+						color,
+						export_type: obstacle.id,
+						export_color: color
+					});
+				});
+			});
+			return expanded;
+		}
+
+		function obstacleImageTag(obstacleId, className, attrs = "") {
+			const definition = getObstacleDefinition(obstacleId);
+			const image = definition?.img ?? OBSTACLE_IMAGES[obstacleId] ?? "";
+			return `<img class="${className}" src="${image}" ${attrs} alt="">`;
+		}
+
+		function normalizeTriggerOutput(triggerOutput) {
+			if (!triggerOutput || typeof triggerOutput !== "object") return null;
+			const target = String(triggerOutput.target ?? "").trim().toLowerCase();
+			const img = String(triggerOutput.img ?? "");
+			if (!target || !img) return null;
+			return {
+				target,
+				label: getUiLabel(target, String(triggerOutput.label ?? target)),
+				img
+			};
+		}
+
+		function buildTriggerOutputItems(obstacles) {
+			const byTarget = new Map();
+			obstacles.forEach((obstacle) => {
+				const output = obstacle.trigger_output;
+				if (!output?.target || !output?.img || byTarget.has(output.target)) return;
+				byTarget.set(output.target, {
+					id: output.target,
+					label: getUiLabel(output.target, output.label ?? output.target),
+					img: output.img
+				});
+			});
+			return Array.from(byTarget.values());
+		}
+
+		function getObstacleDefinition(obstacleId) {
+			return OBSTACLES.find((obstacle) => obstacle.id === obstacleId) ?? null;
+		}
+
+		function forEachCell(callback) {
+			for (let row = 0; row < state.rows; row += 1) {
+				for (let column = 0; column < state.columns; column += 1) {
+					callback(row, column);
+				}
+			}
+		}
+
+		function key(column, row) {
+			return `${column},${row}`;
+		}
+
+		function sortCells(a, b) {
+			return a[1] - b[1] || a[0] - b[0];
+		}
+
+		function clampInt(value, min, max) {
+			const number = Number.parseInt(value, 10);
+			if (Number.isNaN(number)) return min;
+			return Math.max(min, Math.min(max, number));
+		}
+	</script>
+</body>
+</html>
